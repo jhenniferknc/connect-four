@@ -66,6 +66,91 @@ void main() {
     });
   });
 
+  group('vitória', () {
+    void jogarSequencia(List<int> colunas) {
+      for (final c in colunas) {
+        jogo.jogar(c);
+      }
+    }
+
+    test('horizontal', () {
+      jogarSequencia([0, 0, 1, 1, 2, 2, 3]);
+      expect(jogo.resultado, Resultado.vitoriaVermelha);
+      expect(
+        jogo.celulasVencedoras,
+        unorderedEquals([(5, 0), (5, 1), (5, 2), (5, 3)]),
+      );
+    });
+
+    test('vertical', () {
+      jogarSequencia([0, 1, 0, 1, 0, 1, 0]);
+      expect(jogo.resultado, Resultado.vitoriaVermelha);
+      expect(
+        jogo.celulasVencedoras,
+        unorderedEquals([(5, 0), (4, 0), (3, 0), (2, 0)]),
+      );
+    });
+
+    test('diagonal ascendente', () {
+      jogarSequencia([0, 1, 1, 2, 3, 2, 2, 3, 3, 6, 3]);
+      expect(jogo.resultado, Resultado.vitoriaVermelha);
+      expect(
+        jogo.celulasVencedoras,
+        unorderedEquals([(5, 0), (4, 1), (3, 2), (2, 3)]),
+      );
+    });
+
+    test('diagonal descendente', () {
+      jogarSequencia([6, 5, 5, 4, 3, 4, 4, 3, 3, 0, 3]);
+      expect(jogo.resultado, Resultado.vitoriaVermelha);
+      expect(
+        jogo.celulasVencedoras,
+        unorderedEquals([(5, 6), (4, 5), (3, 4), (2, 3)]),
+      );
+    });
+
+    test('azul também vence', () {
+      jogarSequencia([0, 1, 0, 1, 0, 1, 6, 1]);
+      expect(jogo.resultado, Resultado.vitoriaAzul);
+      expect(
+        jogo.celulasVencedoras,
+        unorderedEquals([(5, 1), (4, 1), (3, 1), (2, 1)]),
+      );
+    });
+
+    test('sequência de 5 marca as 5 células', () {
+      jogarSequencia([0, 0, 1, 1, 3, 3, 4, 4, 2]);
+      expect(jogo.resultado, Resultado.vitoriaVermelha);
+      expect(jogo.celulasVencedoras, hasLength(5));
+    });
+
+    test('3 em linha ainda não vence', () {
+      jogarSequencia([0, 0, 1, 1, 2]);
+      expect(jogo.resultado, Resultado.emAndamento);
+      expect(jogo.celulasVencedoras, isEmpty);
+    });
+
+    test(
+      'após a vitória nenhuma jogada é aceita e a vez fica com o vencedor',
+      () {
+        jogarSequencia([0, 0, 1, 1, 2, 2, 3]);
+        expect(jogo.vez, Peca.vermelha);
+        for (var c = 0; c < JogoLig4.colunas; c++) {
+          expect(jogo.podeJogar(c), isFalse);
+        }
+        expect(() => jogo.jogar(5), throwsStateError);
+      },
+    );
+
+    test('reiniciar limpa a vitória', () {
+      jogarSequencia([0, 0, 1, 1, 2, 2, 3]);
+      jogo.reiniciar();
+      expect(jogo.resultado, Resultado.emAndamento);
+      expect(jogo.celulasVencedoras, isEmpty);
+      expect(jogo.podeJogar(0), isTrue);
+    });
+  });
+
   test('reiniciar limpa o tabuleiro e devolve a vez à vermelha', () {
     jogo.jogar(0);
     jogo.jogar(1);

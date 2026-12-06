@@ -20,7 +20,8 @@ class JogoLig4Impl implements JogoLig4 {
   Resultado get resultado => _resultado;
 
   @override
-  List<(int, int)> get celulasVencedoras => List.unmodifiable(_celulasVencedoras);
+  List<(int, int)> get celulasVencedoras =>
+      List.unmodifiable(_celulasVencedoras);
 
   @override
   bool podeJogar(int coluna) =>
@@ -36,7 +37,15 @@ class JogoLig4Impl implements JogoLig4 {
     }
     final linha = _linhaLivre(coluna);
     _tabuleiro[linha][coluna] = _vez;
-    _vez = _vez == Peca.vermelha ? Peca.azul : Peca.vermelha;
+    final alinhadas = _celulasAlinhadas(linha, coluna);
+    if (alinhadas.isNotEmpty) {
+      _celulasVencedoras = alinhadas;
+      _resultado = _vez == Peca.vermelha
+          ? Resultado.vitoriaVermelha
+          : Resultado.vitoriaAzul;
+    } else {
+      _vez = _vez == Peca.vermelha ? Peca.azul : Peca.vermelha;
+    }
     return linha;
   }
 
@@ -57,5 +66,45 @@ class JogoLig4Impl implements JogoLig4 {
       linha--;
     }
     return linha;
+  }
+
+  static const _direcoes = [(0, 1), (1, 0), (1, 1), (1, -1)];
+
+  List<(int, int)> _celulasAlinhadas(int linha, int coluna) {
+    final peca = _tabuleiro[linha][coluna];
+    final resultado = <(int, int)>{};
+    for (final (dl, dc) in _direcoes) {
+      final linhaAtual = [
+        ..._percorrer(linha, coluna, -dl, -dc, peca).reversed,
+        (linha, coluna),
+        ..._percorrer(linha, coluna, dl, dc, peca),
+      ];
+      if (linhaAtual.length >= 4) {
+        resultado.addAll(linhaAtual);
+      }
+    }
+    return resultado.toList();
+  }
+
+  List<(int, int)> _percorrer(
+    int linha,
+    int coluna,
+    int dl,
+    int dc,
+    Peca peca,
+  ) {
+    final celulas = <(int, int)>[];
+    var l = linha + dl;
+    var c = coluna + dc;
+    while (l >= 0 &&
+        l < JogoLig4.linhas &&
+        c >= 0 &&
+        c < JogoLig4.colunas &&
+        _tabuleiro[l][c] == peca) {
+      celulas.add((l, c));
+      l += dl;
+      c += dc;
+    }
+    return celulas;
   }
 }
