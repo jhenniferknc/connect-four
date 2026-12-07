@@ -151,6 +151,126 @@ void main() {
     });
   });
 
+  group('empate', () {
+    const sequenciaEmpate = [
+      4,
+      3,
+      6,
+      0,
+      1,
+      4,
+      5,
+      5,
+      1,
+      1,
+      5,
+      0,
+      1,
+      6,
+      0,
+      1,
+      5,
+      5,
+      1,
+      0,
+      4,
+      6,
+      3,
+      2,
+      6,
+      6,
+      0,
+      4,
+      6,
+      5,
+      2,
+      0,
+      4,
+      2,
+      4,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+    ];
+    const sequenciaVitoriaNaUltima = [
+      5,
+      6,
+      6,
+      2,
+      1,
+      4,
+      4,
+      3,
+      2,
+      0,
+      2,
+      2,
+      6,
+      1,
+      0,
+      0,
+      2,
+      4,
+      3,
+      4,
+      0,
+      5,
+      1,
+      5,
+      2,
+      3,
+      3,
+      4,
+      5,
+      0,
+      1,
+      6,
+      5,
+      3,
+      6,
+      5,
+      6,
+      1,
+      3,
+      1,
+      4,
+      0,
+    ];
+
+    test('tabuleiro cheio sem 4 alinhadas termina empatado', () {
+      for (var i = 0; i < sequenciaEmpate.length; i++) {
+        expect(jogo.resultado, Resultado.emAndamento);
+        jogo.jogar(sequenciaEmpate[i]);
+      }
+      expect(jogo.resultado, Resultado.empate);
+      expect(jogo.celulasVencedoras, isEmpty);
+      for (var c = 0; c < JogoLig4.colunas; c++) {
+        expect(jogo.podeJogar(c), isFalse);
+      }
+    });
+
+    test('vitória na última casa vale mais que empate', () {
+      for (final c in sequenciaVitoriaNaUltima) {
+        jogo.jogar(c);
+      }
+      expect(jogo.resultado, Resultado.vitoriaAzul);
+      expect(jogo.celulasVencedoras, isNotEmpty);
+    });
+
+    test('reiniciar limpa o empate', () {
+      for (final c in sequenciaEmpate) {
+        jogo.jogar(c);
+      }
+      jogo.reiniciar();
+      expect(jogo.resultado, Resultado.emAndamento);
+      expect(jogo.podeJogar(0), isTrue);
+    });
+  });
+
   test('reiniciar limpa o tabuleiro e devolve a vez à vermelha', () {
     jogo.jogar(0);
     jogo.jogar(1);

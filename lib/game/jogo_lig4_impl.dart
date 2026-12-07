@@ -43,6 +43,8 @@ class JogoLig4Impl implements JogoLig4 {
       _resultado = _vez == Peca.vermelha
           ? Resultado.vitoriaVermelha
           : Resultado.vitoriaAzul;
+    } else if (_tabuleiroCheio()) {
+      _resultado = Resultado.empate;
     } else {
       _vez = _vez == Peca.vermelha ? Peca.azul : Peca.vermelha;
     }
@@ -67,6 +69,8 @@ class JogoLig4Impl implements JogoLig4 {
     }
     return linha;
   }
+
+  bool _tabuleiroCheio() => _tabuleiro[0].every((p) => p != Peca.vazia);
 
   static const _direcoes = [(0, 1), (1, 0), (1, 1), (1, -1)];
 
