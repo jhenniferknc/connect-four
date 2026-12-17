@@ -3,6 +3,8 @@ import 'dart:isolate';
 import 'game_contract.dart';
 
 class CpuImpl implements Cpu {
+  static const _naWeb = bool.fromEnvironment('dart.library.js_interop');
+
   final int profundidade;
 
   CpuImpl({this.profundidade = 6}) : assert(profundidade > 0);
@@ -19,6 +21,12 @@ class CpuImpl implements Cpu {
           _codigo(jogo.celula(l, c), eu),
     ];
     final prof = profundidade;
+    if (_naWeb) {
+      // Isolate.run não existe no navegador: calcula na própria thread,
+      // depois de uma pausa curta para a tela mostrar "CPU pensando…".
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      return Minimax(grade).melhorColuna(prof);
+    }
     return Isolate.run(() => Minimax(grade).melhorColuna(prof));
   }
 
